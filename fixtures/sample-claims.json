@@ -1,0 +1,24 @@
+[
+  {
+    "id": "meal-001",
+    "category": "meal",
+    "amount": 75,
+    "receiptReference": null,
+    "note": "Team lunch"
+  },
+  {
+    "id": "travel-001",
+    "category": " Travel ",
+    "amount": 300,
+    "receiptReference": "R-123",
+    "note": null
+  },
+  {
+    "id": "software-001",
+    "category": "software",
+    "amount": 120,
+    "receiptReference": "R-456",
+    "note": "Annual license"
+  }
+]
+
