@@ -1,0 +1,10 @@
+{
+  "name": "copilot-solution-optimization-deck",
+  "private": true,
+  "scripts": {
+    "build": "node build-deck.js"
+  },
+  "devDependencies": {
+    "pptxgenjs": "4.0.1"
+  }
+}
