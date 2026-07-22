@@ -285,7 +285,7 @@ Check: Every component and branch in the diagram points to a real file or line i
 Run the acceptance checks for your lane. These confirm the workshop is complete. Run only the block for the lane you chose.
 
 ```powershell
-dotnet run --project dotnet\acceptance\ExpensePolicy.Acceptance
+dotnet test dotnet\acceptance\ExpensePolicy.Acceptance
 
 Push-Location python
 python -m unittest discover -s acceptance -v

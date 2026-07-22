@@ -17,7 +17,7 @@ A four-hour, hands-on workshop for using GitHub Copilot to deliver clear, tested
 3. Confirm the starter tests pass:
 
 ```powershell
-dotnet run --project dotnet\tests\ExpensePolicy.Tests
+dotnet test dotnet\tests\ExpensePolicy.Tests
 
 Push-Location python
 python -m unittest discover -s tests -v
@@ -29,7 +29,7 @@ Pop-Location
 The acceptance checks intentionally fail at the start. They describe the completed workshop state:
 
 ```powershell
-dotnet run --project dotnet\acceptance\ExpensePolicy.Acceptance
+dotnet test dotnet\acceptance\ExpensePolicy.Acceptance
 
 Push-Location python
 python -m unittest discover -s acceptance -v

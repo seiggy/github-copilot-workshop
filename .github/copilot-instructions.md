@@ -14,10 +14,10 @@ Run commands from the repository root unless the command changes directory.
 ```powershell
 # .NET library build and starter checks
 dotnet build dotnet\src\ExpensePolicy\ExpensePolicy.csproj
-dotnet run --project dotnet\tests\ExpensePolicy.Tests
+dotnet test dotnet\tests\ExpensePolicy.Tests
 
 # .NET completed-workshop acceptance checks
-dotnet run --project dotnet\acceptance\ExpensePolicy.Acceptance
+dotnet test dotnet\acceptance\ExpensePolicy.Acceptance
 
 # Python starter checks
 Push-Location python
@@ -45,7 +45,7 @@ npm run build
 Pop-Location
 ```
 
-The .NET checks are console applications with hand-written `Check` calls, so they do not support filtering to one test. No repository lint command is configured.
+The .NET checks are MSTest 4.1.0 projects (`MSTest.Sdk`) run with `dotnet test`. The repo-root `global.json` opts into the .NET 10 SDK's Microsoft.Testing.Platform `dotnet test` mode. Filter to one test with `--filter`, e.g. `dotnet test dotnet\tests\ExpensePolicy.Tests --filter "MealAtCapIsApproved"`. No repository lint command is configured.
 
 ## Expense-policy conventions
 
