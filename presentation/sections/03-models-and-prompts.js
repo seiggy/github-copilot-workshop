@@ -349,68 +349,6 @@ buildAiCreditsGuide();
   });
 }
 
-// 11 - Prompt loop
-{
-  const slide = addBaseSlide("A clear request improves through evidence", "Clear requests", true,
-    "There are no magic words. State the task, point to useful sources, define expected behavior, request a check, review the answer, and add only what is missing.");
-  slide.addShape(pptx.ShapeType.roundRect, {
-    x: 0.72, y: 1.34, w: 7.2, h: 4.8,
-    rectRadius: 0.08,
-    fill: { color: DARK_SURFACE },
-    line: { color: DARK_BORDER, width: 1 },
-  });
-  slide.addImage({
-    path: "assets/prompt-evidence-loop.png",
-    x: 0.72, y: 1.34, w: 7.2, h: 4.8,
-    altText: "Five-step clear-request loop around code that passed its checks",
-  });
-
-  slide.addShape(pptx.ShapeType.roundRect, {
-    x: 8.23, y: 1.34, w: 4.37, h: 4.8,
-    rectRadius: 0.08,
-    fill: { color: DARK_SURFACE },
-    line: { color: DARK_BORDER, width: 1 },
-  });
-  addText(slide, "THE LOOP", 8.57, 1.63, 3.69, 0.28, {
-    fontSize: 12, bold: true, color: C.purple2, charSpacing: 0.9,
-  });
-  const steps = [
-    ["1", "GOAL", "State the result you need", C.purple2],
-    ["2", "SOURCES", "Point to relevant files", C.cyan],
-    ["3", "EXPECTED", "Define behavior and limits", C.green2],
-    ["4", "CHECK", "Require a runnable check", "E3B341"],
-    ["5", "IMPROVE", "Add missing evidence, not vague words", "FF7B72"],
-  ];
-  steps.forEach((step, i) => {
-    const y = 2.06 + i * 0.66;
-    slide.addShape(pptx.ShapeType.ellipse, {
-      x: 8.57, y, w: 0.38, h: 0.38,
-      fill: { color: step[3] }, line: { color: step[3] },
-    });
-    addText(slide, step[0], 8.57, y + 0.02, 0.38, 0.32, {
-      fontSize: 9, bold: true, align: "center", color: C.white,
-    });
-    addText(slide, step[1], 9.13, y - 0.02, 0.86, 0.22, {
-      fontSize: 10, bold: true, color: step[3], charSpacing: 0.6,
-    });
-    addText(slide, step[2], 10.05, y - 0.02, 2.2, 0.3, {
-      fontSize: 10.3, color: "DDE3EA",
-    });
-  });
-  slide.addShape(pptx.ShapeType.roundRect, {
-    x: 8.57, y: 5.34, w: 3.69, h: 0.68,
-    rectRadius: 0.06,
-    fill: { color: "32191B" },
-    line: { color: "FF7B72", transparency: 45, width: 1 },
-  });
-  addText(slide, "NOT “MAKE IT BETTER”", 8.76, 5.43, 3.1, 0.2, {
-    fontSize: 9.5, bold: true, color: "FF7B72",
-  });
-  addText(slide, "Name the missing evidence or exact limit.", 8.76, 5.68, 3.1, 0.22, {
-    fontSize: 9.5, color: DARK_MUTED,
-  });
-}
-
 // 12 - Prompt contract
 {
   const slide = addBaseSlide("Six details make a request clear", "Clear requests", true,
@@ -794,130 +732,58 @@ Exercise 1 asks participants to read three files and explain the decision flow b
 addExercise1Start(exercises[0]);
 addExercise1Debrief(exercises[0]);
 
-// 14 - Context budget
+// 14 - Debug: observed vs expected
 {
   const slide = addBaseSlide("Debug with observed and expected results", "Clear requests", true,
-    "A useful debugging request separates what happened from what should happen. It limits the files, asks for one possible cause, and requires a test before the smallest fix.");
-  slide.addShape(pptx.ShapeType.roundRect, {
-    x: 0.72, y: 1.38, w: 4.15, h: 4.98,
-    rectRadius: 0.08,
-    fill: { color: DARK_SURFACE },
-    line: { color: DARK_BORDER, width: 1 },
-  });
-  addText(slide, "INCIDENT EVIDENCE", 1.0, 1.68, 3.55, 0.28, {
-    fontSize: 11, bold: true, color: C.purple2, charSpacing: 0.8,
-  });
-  const evidence = [
-    ["OBSERVED", "\" Travel \" at 200 -> Rejected", "FF7B72", "32191B"],
-    ["EXPECTED", "Approved after trim + lowercase", C.green2, "122A1C"],
-  ];
-  evidence.forEach(([label, text, accent, fill], i) => {
-    const y = 2.18 + i * 1.22;
-    slide.addShape(pptx.ShapeType.roundRect, {
-      x: 1.0, y, w: 3.59, h: 0.96,
-      rectRadius: 0.05,
-      fill: { color: fill },
-      line: { color: accent, transparency: 45, width: 1 },
-    });
-    addText(slide, label, 1.22, y + 0.15, 0.92, 0.2, {
-      fontSize: 9.5, bold: true, color: accent, charSpacing: 0.5,
-    });
-    addText(slide, text, 1.22, y + 0.43, 3.08, 0.3, {
-      fontFace: "Consolas", fontSize: 11.2, bold: true, color: C.white,
-    });
-  });
-  slide.addShape(pptx.ShapeType.roundRect, {
-    x: 1.0, y: 4.76, w: 3.59, h: 1.26,
-    rectRadius: 0.05,
-    fill: { color: "10263A" },
-    line: { color: C.cyan, transparency: 52, width: 1 },
-  });
-  addText(slide, "SCOPE", 1.22, 4.92, 0.8, 0.2, {
-    fontSize: 9.5, bold: true, color: C.cyan, charSpacing: 0.5,
-  });
-  addText(slide, "Evaluator + callers + tests", 1.22, 5.25, 3.08, 0.28, {
-    fontSize: 12, bold: true, color: C.white,
-  });
-  addText(slide, "No repository-wide redesign.", 1.22, 5.57, 3.08, 0.24, {
-    fontSize: 9.8, color: DARK_MUTED,
-  });
+    "A useful debugging request separates what happened from what should happen, then points at a few files. This sets up Exercise 2, where \" Travel \" at $200 is wrongly Rejected.");
+  addSectionBand(slide, "Describe the bug with evidence, not adjectives", C.purple2);
+  addThreeCards(slide, [
+    {
+      index: "1",
+      title: "Observed",
+      body: "State what happened, using the real input and result. Example: \" Travel \" at $200 returns Rejected.",
+      accent: C.purple2,
+    },
+    {
+      index: "2",
+      title: "Expected",
+      body: "State what the policy says should happen. Example: Approved once the category is trimmed and lower-cased.",
+      accent: C.cyan,
+    },
+    {
+      index: "3",
+      title: "Scope",
+      body: "Point at the evaluator and one test file. A small scope keeps the fix from spreading to unrelated code.",
+      accent: C.green2,
+    },
+  ], 1.9, 4.4);
+}
 
-  slide.addShape(pptx.ShapeType.roundRect, {
-    x: 5.18, y: 1.38, w: 2.18, h: 4.98,
-    rectRadius: 0.08,
-    fill: { color: "211633" },
-    line: { color: C.purple2, transparency: 58, width: 1 },
-  });
-  addText(slide, "DEBUGGING\nSTEPS", 5.48, 1.68, 1.58, 0.52, {
-    fontSize: 10, bold: true, align: "center", color: C.purple2, breakLine: true,
-  });
-  const path = [
-    ["1", "REPRODUCE", "test first"],
-    ["2", "EXPLAIN", "one possible cause"],
-    ["3", "PATCH", "smallest fix"],
-    ["4", "VERIFY", "run checks"],
-  ];
-  path.forEach(([num, label, hint], i) => {
-    const y = 2.36 + i * 0.82;
-    if (i > 0) {
-      slide.addShape(pptx.ShapeType.line, {
-        x: 6.24, y: y - 0.25, w: 0, h: 0.22,
-        line: { color: C.purple2, transparency: 28, width: 1.4 },
-      });
-    }
-    slide.addShape(pptx.ShapeType.ellipse, {
-      x: 5.42, y, w: 0.4, h: 0.4,
-      fill: { color: C.purple2 }, line: { color: C.purple2 },
-    });
-    addText(slide, num, 5.42, y + 0.03, 0.4, 0.3, {
-      fontSize: 9, bold: true, align: "center", color: C.white,
-    });
-    addText(slide, label, 5.96, y - 0.01, 1.13, 0.2, {
-      fontSize: 8.7, bold: true, color: C.white,
-    });
-    addText(slide, hint, 5.96, y + 0.22, 1.13, 0.18, {
-      fontSize: 8.4, color: DARK_MUTED,
-    });
-  });
-
-  slide.addShape(pptx.ShapeType.roundRect, {
-    x: 7.66, y: 1.38, w: 4.94, h: 4.98,
-    rectRadius: 0.08,
-    fill: { color: DARK_SURFACE },
-    line: { color: DARK_BORDER, width: 1 },
-  });
-  addText(slide, "REQUEST SUMMARY", 7.96, 1.68, 4.34, 0.28, {
-    fontSize: 11, bold: true, color: C.purple2, charSpacing: 0.8,
-  });
-  const brief = [
-    ["METHOD", "Give one possible cause supported by evidence.", C.purple2],
-    ["RESULT", "Test -> cause -> smallest patch.", "E3B341"],
-    ["STOP", "All in-scope tests pass.", C.green2],
-  ];
-  brief.forEach(([label, text, accent], i) => {
-    const y = 2.24 + i * 1.02;
-    slide.addShape(pptx.ShapeType.roundRect, {
-      x: 7.96, y, w: 4.34, h: 0.8,
-      rectRadius: 0.05,
-      fill: { color: DARK_SURFACE_ALT },
-      line: { color: accent, transparency: 66, width: 1 },
-    });
-    addText(slide, label, 8.18, y + 0.13, 0.88, 0.2, {
-      fontSize: 9.3, bold: true, color: accent, charSpacing: 0.5,
-    });
-    addText(slide, text, 9.06, y + 0.1, 3.02, 0.38, {
-      fontSize: 10.8, bold: true, color: C.white,
-    });
-  });
-  slide.addShape(pptx.ShapeType.roundRect, {
-    x: 7.96, y: 5.44, w: 4.34, h: 0.58,
-    rectRadius: 0.05,
-    fill: { color: "122A1C" },
-    line: { color: C.green2, transparency: 50, width: 1 },
-  });
-  addText(slide, "Evidence reduces retries. A small scope prevents unrelated edits.", 8.18, 5.53, 3.9, 0.31, {
-    fontSize: 9.8, bold: true, align: "center", color: C.green2,
-  });
+// 15 - Debug: reproduce, fix, verify
+{
+  const slide = addBaseSlide("Let Copilot reproduce, fix, then verify", "Clear requests", true,
+    "Prove the bug with a failing test before any fix. Change the cause once in shared code. Then run the checks and stop when they pass. This is the loop you use in Exercise 2.");
+  addSectionBand(slide, "One failing test, one shared fix, one green check", C.cyan);
+  addThreeCards(slide, [
+    {
+      index: "1",
+      title: "Reproduce",
+      body: "Ask for one failing test that shows the bug first. The test turns \"it looks wrong\" into repeatable evidence.",
+      accent: C.purple2,
+    },
+    {
+      index: "2",
+      title: "Fix the cause",
+      body: "Change the category comparison once in the shared evaluator, so every caller benefits. Avoid patching each call site by hand.",
+      accent: C.cyan,
+    },
+    {
+      index: "3",
+      title: "Verify",
+      body: "Run your lane's starter tests. Stop when the new test and the existing tests all pass.",
+      accent: C.green2,
+    },
+  ], 1.9, 4.4);
 }
 
 addExerciseStart(exercises[1]);
@@ -1091,5 +957,133 @@ addExerciseDebrief(exercises[1]);
     fontSize: 8.4, bold: true, align: "center", color: C.purple2, charSpacing: 0.4,
   });
 }
+
+{
+  const slide = addUnframedSlide(true);
+  slide.addImage({
+    path: "assets/research-plan-implement-wide.png",
+    x: 0, y: 0, w: W, h: H,
+    altText: "Three-stage workflow moving from reading evidence through a limited plan to a checked code change",
+  });
+  slide.addShape(pptx.ShapeType.rect, {
+    x: 0, y: 0, w: W, h: 1.2,
+    fill: { color: C.ink, transparency: 6 },
+    line: { color: C.ink, transparency: 100 },
+  });
+  slide.addShape(pptx.ShapeType.rect, {
+    x: 0, y: 1.2, w: W, h: 4.98,
+    fill: { color: C.ink, transparency: 40 },
+    line: { color: C.ink, transparency: 100 },
+  });
+  slide.addShape(pptx.ShapeType.rect, {
+    x: 0, y: 6.18, w: W, h: 1.32,
+    fill: { color: C.ink, transparency: 4 },
+    line: { color: C.ink, transparency: 100 },
+  });
+  addText(slide, "Read -> Plan -> Change: build tests from evidence", 0.72, 0.48, 10.7, 0.55, {
+    fontFace: "Aptos Display", fontSize: 29, bold: true, color: C.white,
+  });
+  addPill(slide, "WORKFLOW", 11.45, 0.5, 1.15, C.purple2, true);
+
+  const stages = [
+    ["1", "READ", "policy + code + current tests", 0.72, C.purple2],
+    ["2", "PLAN", "expected cases + files + checks", 4.72, C.cyan],
+    ["3", "CHANGE", "edit + run + review + stop", 8.72, C.green2],
+  ];
+  stages.forEach(([, , , x, accent]) => {
+    slide.addShape(pptx.ShapeType.line, {
+      x: x + 1.94, y: 2.2, w: 0, h: 2.86,
+      line: { color: accent, transparency: 34, width: 2.2 },
+    });
+  });
+  stages.forEach(([number, title, detail, x, accent]) => {
+    slide.addShape(pptx.ShapeType.roundRect, {
+      x, y: 1.32, w: 3.88, h: 0.88,
+      rectRadius: 0.07,
+      fill: { color: C.ink, transparency: 14 },
+      line: { color: accent, transparency: 25, width: 1.2 },
+    });
+    slide.addShape(pptx.ShapeType.ellipse, {
+      x: x + 0.22, y: 1.49, w: 0.52, h: 0.52,
+      fill: { color: accent }, line: { color: accent },
+    });
+    addText(slide, number, x + 0.22, 1.59, 0.52, 0.26, {
+      fontSize: 10.5, bold: true, align: "center", color: C.white,
+    });
+    addText(slide, title, x + 0.94, 1.43, 2.5, 0.3, {
+      fontFace: "Aptos Display", fontSize: 15.5, bold: true, color: C.white,
+    });
+    addText(slide, detail, x + 0.94, 1.78, 2.62, 0.24, {
+      fontSize: 10.4, bold: true, color: "DDE3EA",
+    });
+  });
+
+  const testStages = [
+    {
+      x: 0.82, concept: "READ", accent: C.purple2,
+      steps: [["1", "POLICY + CURRENT CODE"]],
+    },
+    {
+      x: 4.72, concept: "PLAN", accent: C.cyan,
+      steps: [["2", "REVIEWED TEST CASES"]],
+    },
+    {
+      x: 8.82, concept: "CHANGE", accent: C.green2,
+      steps: [
+        ["3", "WRITE TEST CODE"],
+        ["4", "RUN + REVIEW +\nUSE FAILURE EVIDENCE"],
+      ],
+    },
+  ];
+  testStages.forEach(({ x, concept, accent, steps }) => {
+    slide.addShape(pptx.ShapeType.roundRect, {
+      x, y: 4.97, w: 3.7, h: 1.23,
+      rectRadius: 0.06,
+      fill: { color: C.ink, transparency: 2 },
+      line: { color: accent, transparency: 28, width: 1.1 },
+    });
+    addText(slide, concept, x + 0.28, 5.06, 3.14, 0.2, {
+      fontSize: 8.8, bold: true, align: "center", color: accent, charSpacing: 0.55,
+    });
+    steps.forEach(([number, label], i) => {
+      const y = steps.length === 1 ? 5.39 : 5.27 + i * 0.43;
+      const h = steps.length === 1 ? 0.58 : i === 0 ? 0.36 : 0.44;
+      slide.addShape(pptx.ShapeType.roundRect, {
+        x: x + 0.22, y, w: 3.26, h,
+        rectRadius: 0.05,
+        fill: { color: accent, transparency: 74 },
+        line: { color: accent, transparency: 42, width: 1 },
+      });
+      addText(slide, number, x + 0.36, y + 0.07, 0.32, 0.22, {
+        fontSize: 9.8, bold: true, align: "center", color: accent,
+      });
+      addText(slide, label, x + 0.76, y + 0.04, 2.54, h - 0.08, {
+        fontSize: label.includes("\n") ? 9.6 : 11.2,
+        bold: true, align: "center", color: C.white, charSpacing: 0.15,
+        breakLine: true,
+      });
+    });
+  });
+
+  slide.addShape(pptx.ShapeType.roundRect, {
+    x: 2.17, y: 6.43, w: 9.0, h: 0.38,
+    rectRadius: 0.05,
+    fill: { color: C.ink, transparency: 4 },
+    line: { color: C.purple2, transparency: 55, width: 1 },
+  });
+  addText(slide, "NEXT: PLAN TESTS AT THE VALUES WHERE RULES CHANGE", 2.45, 6.51, 8.44, 0.22, {
+    fontSize: 10.4, bold: true, align: "center", color: C.white, charSpacing: 0.55,
+  });
+  addText(slide, "GitHub Copilot Practical Engineering", 0.72, 7.12, 4.4, 0.18, {
+    fontSize: 9, color: DARK_MUTED,
+  });
+  addText(slide, String(getSlideNumber()).padStart(2, "0"), 12.1, 7.1, 0.5, 0.2, {
+    fontSize: 10, bold: true, align: "right", color: C.purple2,
+  });
+  slide.addNotes("Purpose\nConnect the engineering workflow to test development.\n\nPresenter focus\nRead the policy, current code, and tests. Plan a small table of inputs and expected results. Review those results before writing test code. Then run the tests, inspect failures, and stop only with evidence.\n\nPlain-language definition\nA boundary is the exact value where a rule changes, such as $250 versus $250.01.\n\nImportant point\nThe policy and developer define expected results. The model does not.\n\nTransition\nStart Exercise 3 and ask participants to plan no more than eight cases.");
+}
+
+addExerciseStart(exercises[2]);
+addExerciseDebrief(exercises[2]);
 
 };

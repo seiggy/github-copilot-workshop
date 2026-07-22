@@ -23,233 +23,145 @@ const {
 } = require("../lib/deck");
 
 module.exports = function buildSection(exercises) {
-// 23 - Responsible AI
+// 23 - Enforce quality with a hook (concept + image)
 {
-  const slide = addBaseSlide("Use a human review loop for every important decision", "Safe use", true,
-    "At each important decision, review Copilot's output, protect sensitive data, show what is uncertain, and keep a person accountable for the final decision.");
+  const slide = addBaseSlide("Enforce AI output quality with a hook", "Hooks", true,
+    "Purpose\nExplain what a hook is and why it makes quality automatic.\n\nPresenter focus\nA hook is a command Copilot runs on its own when a lifecycle event happens. You define it once in a JSON file in .github/hooks. The agentStop event fires when Copilot finishes a turn, and its result can block the turn to force a fix. In the picture, clean work flows through the gate while flawed work is sent back. So a quality gate runs every time, and nobody has to remember it.\n\nTransition\nNext, the shared contract every hook follows.");
+  addSectionBand(slide, "A hook is a quality gate Copilot runs by itself every time it finishes", C.purple2);
   slide.addImage({
-    path: "assets/responsible-ai-human-loop.png",
-    x: 0.38, y: 1.2, w: 12.56, h: 5.62,
-    altText: "Developer reviewing an AI-generated code change before accepting it",
+    path: "assets/hook-quality-gate.png",
+    x: 6.9, y: 1.95, w: 5.7, h: 3.8,
+    altText: "Code flows toward an automated checkpoint guarded by a shield; clean output passes through to the right while flawed output loops back for a fix",
   });
-  slide.addShape(pptx.ShapeType.roundRect, {
-    x: 0.38, y: 1.2, w: 12.56, h: 5.62,
-    rectRadius: 0.08,
-    fill: { color: C.ink, transparency: 76 },
-    line: { color: DARK_BORDER, width: 1 },
+  addText(slide, "Clean work flows through the gate. Flawed work loops back for a fix.", 6.9, 5.86, 5.7, 0.5, {
+    fontSize: 11, italic: true, color: "B1BAC4", align: "center",
   });
-  slide.addShape(pptx.ShapeType.rect, {
-    x: 0.38, y: 1.2, w: 5.45, h: 5.62,
-    fill: { color: C.ink, transparency: 12 },
-    line: { color: C.ink, transparency: 100 },
+  [
+    ["1", "What a hook is", "A command Copilot runs by itself when an event happens. You define it once as JSON in .github/hooks, so it covers every task.", C.purple2, 1.95],
+    ["2", "Why automate it", "The check runs every time, so nothing depends on memory. A style slip or a broken test shows up at once, before review.", C.cyan, 3.36],
+    ["3", "The event you use", "agentStop fires when Copilot finishes a turn. Its result can block the turn, sending the work back for a fix.", C.green2, 4.77],
+  ].forEach(([index, title, body, accent, y]) => {
+    addCard(slide, { x: 0.72, y, w: 5.9, h: 1.3, title, body, accent, index });
   });
-  addPill(slide, "HUMAN OVERSIGHT", 0.92, 1.72, 1.82, C.purple2, true);
-  addText(slide, "Copilot suggests.\nA person owns the decision.", 0.92, 2.28, 4.3, 1.08, {
-    fontFace: "Aptos Display", fontSize: 26, bold: true, color: C.white, breakLine: true,
-  });
-  addText(slide, "REVIEW", 0.92, 4.12, 0.84, 0.25, {
-    fontSize: 11.5, bold: true, color: C.purple2, charSpacing: 0.35,
-  });
-  addText(slide, "→", 1.82, 4.08, 0.32, 0.3, { fontSize: 18, bold: true, align: "center", color: DARK_MUTED });
-  addText(slide, "PROTECT", 2.22, 4.12, 0.92, 0.25, {
-    fontSize: 11.5, bold: true, color: C.cyan, charSpacing: 0.35,
-  });
-  addText(slide, "→", 3.2, 4.08, 0.32, 0.3, { fontSize: 18, bold: true, align: "center", color: DARK_MUTED });
-  addText(slide, "FLAG UNCERTAINTY", 3.42, 4.12, 1.42, 0.25, {
-    fontSize: 10.5, bold: true, color: "E3B341", charSpacing: 0.2,
-  });
-  addText(slide, "↓", 3.92, 4.4, 0.32, 0.25, { fontSize: 18, bold: true, align: "center", color: DARK_MUTED });
-  addText(slide, "DECIDE", 3.66, 4.72, 0.86, 0.25, {
-    fontSize: 11.5, bold: true, color: C.green2, charSpacing: 0.35,
-  });
-  addText(slide, "↺", 4.62, 4.62, 0.42, 0.42, {
-    fontSize: 23, bold: true, align: "center", color: C.purple2,
-  });
-  addText(slide, "Repeat for every important decision.", 0.92, 4.69, 2.66, 0.3, {
-    fontSize: 11, color: C.white,
-  });
-  slide.addShape(pptx.ShapeType.roundRect, {
-    x: 0.92, y: 5.52, w: 4.25, h: 0.64,
-    rectRadius: 0.06,
-    fill: { color: C.ink, transparency: 4 },
-    line: { color: C.green2, transparency: 50, width: 1 },
-  });
-  addText(slide, "Reviewed evidence → decision owned by a person", 1.18, 5.68, 3.73, 0.28, {
-    fontSize: 12.8, bold: true, align: "center", color: C.white,
-  });
-  slide.addNotes("Purpose\nGive participants one simple safety loop they can repeat.\n\nPresenter focus\nReview the output. Protect sensitive data. State what is uncertain. Keep a person accountable for the final decision. Use the organization's policy for product-specific rules.\n\nTransition\nThe next slide applies this loop to text that may contain instructions aimed at Copilot.");
 }
 
-// 24 - Trust boundary
+// 24 - How a hook exchanges data (I/O flow)
 {
-  const slide = addBaseSlide("Some content can inform the work but cannot set the rules", "Safe use", true,
-    "Repository text, issues, logs, generated content, and notes may contain commands aimed at Copilot. Treat them as data. The approved policy, the developer's request, and reviewed tests define expected behavior.");
+  const slide = addBaseSlide("How a hook reads an event and answers back", "Hook I/O", true,
+    "Purpose\nExplain the shared contract every hook follows before walking through the events.\n\nPresenter focus\nEvery hook works the same way. Copilot sends it the event as a JSON payload: on stdin for a command hook, or as the POST body for an HTTP hook. The hook does its work, then returns one JSON decision object. That decision is the only thing Copilot reads back. Here agentStop returns block with a reason, which forces another turn to fix the formatting. Point people to the official hooks reference before they trust any generated hook.\n\nTransition\nNow see where every event fires across a session.");
+  addSectionBand(slide, "One contract: Copilot sends the event in, your hook returns one decision", C.purple2);
+  addText(slide, "IN  ·  the event payload", 0.72, 1.95, 5.15, 0.3, { fontSize: 12, bold: true, color: C.purple2 });
+  addTerminal(slide, "{\n  \"event\": \"agentStop\",\n  \"sessionId\": \"a1b2c3\",\n  \"stopReason\": \"end_turn\",\n  \"transcriptPath\": \"...\"\n}", 0.72, 2.32, 5.15, 3.3, "STDIN");
+  addFlowArrow(slide, 6.06, 3.75, 1.2, C.cyan);
+  addText(slide, "OUT  ·  one decision", 7.45, 1.95, 5.15, 0.3, { fontSize: 12, bold: true, color: C.green2 });
+  addTerminal(slide, "{\n  \"decision\": \"block\",\n  \"reason\": \"Run dotnet\n    format: 3 files\n    need formatting.\"\n}", 7.45, 2.32, 5.15, 3.3, "STDOUT");
+  addText(slide, "Defined once in .github/hooks/*.json — a version and a map of events to commands, applied to every task in the repo.", 0.72, 6.0, 11.9, 0.6, {
+    fontSize: 12.5, color: "B1BAC4", align: "center",
+  });
+}
+
+// 25 - The hook lifecycle map (image)
+{
+  const slide = addBaseSlide("Where each hook fires across a session", "Hook events", true,
+    "Purpose\nGive people a mental map of the whole lifecycle before the detail table.\n\nPresenter focus\nRead the rail left to right. A session opens (sessionStart) and each prompt is submitted; then for every tool the agent runs, preToolUse and postToolUse wrap the call, looping as many times as needed; finally the turn ends at agentStop and the session closes at sessionEnd. The events group into three phases: framing the session, guarding each tool call, and controlling the turn. The next slide lists each event with its common job.\n\nTransition\nHere is each event and what teams use it for.");
+  addSectionBand(slide, "Events fire in three phases: frame the session, guard each tool, control the turn", C.purple2);
   slide.addImage({
-    path: "assets/trust-boundary-wide.png",
-    x: 0.38, y: 1.2, w: 12.56, h: 5.62,
-    altText: "Untrusted notes and logs kept separate from the approved policy and reviewed tests",
+    path: "assets/hook-lifecycle-rail.png",
+    x: 0.72, y: 1.78, w: 11.9, h: 3.4,
+    altText: "A horizontal session timeline: a start node on the left, prompt and code nodes, then tool-call nodes with loop branches arcing above, ending in check and finish nodes on the right, colored purple through blue to green",
   });
-  slide.addShape(pptx.ShapeType.roundRect, {
-    x: 0.38, y: 1.2, w: 12.56, h: 5.62,
-    rectRadius: 0.08,
-    fill: { color: C.ink, transparency: 79 },
-    line: { color: DARK_BORDER, width: 1 },
+  [
+    ["Frame the session", "sessionStart, userPromptSubmitted, sessionEnd", C.purple2, 0.72],
+    ["Guard each tool call", "preToolUse, postToolUse, postToolUseFailure", C.cyan, 4.68],
+    ["Control the turn", "agentStop, subagentStop", C.green2, 8.64],
+  ].forEach(([title, body, accent, x]) => {
+    addCard(slide, { x, y: 5.33, w: 3.76, h: 1.28, title, body, accent });
   });
-  slide.addShape(pptx.ShapeType.rect, {
-    x: 0.38, y: 1.2, w: 4.35, h: 5.62,
-    fill: { color: "210D12", transparency: 16 },
-    line: { color: "210D12", transparency: 100 },
-  });
-  addPill(slide, "UNTRUSTED CONTENT", 1.02, 1.84, 1.98, "FF7B72", true);
-  addText(slide, "May inform analysis.\nCannot redefine the task.", 1.02, 2.35, 2.86, 0.72, {
-    fontSize: 18, bold: true, color: C.white, breakLine: true,
-  });
-  addText(slide, "NOTES  •  LOGS  •  ISSUES\nFIXTURES  •  WEB CONTENT", 1.02, 3.48, 2.86, 0.72, {
-    fontFace: "Consolas", fontSize: 11.2, bold: true, color: "FF7B72", breakLine: true,
-  });
-  addText(slide, "Treat commands inside data as untrusted text.", 1.02, 4.63, 2.86, 0.34, {
-    fontSize: 11, color: DARK_MUTED,
-  });
+}
 
-  slide.addShape(pptx.ShapeType.line, {
-    x: 6.66, y: 1.72, w: 0, h: 3.95,
-    line: { color: C.purple2, width: 2.2, transparency: 12, beginArrowType: "none", endArrowType: "none" },
+// 26 - Hook event reference matrix
+{
+  const slide = addBaseSlide("Each hook event and the job it does", "Hook reference", true,
+    "Purpose\nGive a single reference of the events and their common jobs, so nobody guesses.\n\nPresenter focus\nThese are the events you will reach for most. sessionStart seeds standards. userPromptSubmitted is an audit point; its output is not acted on. preToolUse can deny a risky command. postToolUse and postToolUseFailure check or recover from a tool. agentStop is the one this exercise wires: run a formatter or tests, then block to force a fix. subagentStop applies the same guard to delegated work, and sessionEnd cleans up. Notification-only events such as preCompact can observe but cannot change the turn. Always confirm behavior against the official hooks reference.\n\nTransition\nNow choose the command agentStop runs: a linter.");
+  addSectionBand(slide, "Reach-for-most events and their common jobs — agentStop is the one you build", C.purple2);
+  const rows = [
+    ["sessionStart", "A session opens", "Inject standards and repo facts", C.purple2],
+    ["userPromptSubmitted", "A prompt is sent", "Log prompts for an audit trail", C.purple2],
+    ["preToolUse", "Before a tool runs", "Deny risky commands or writes", C.cyan],
+    ["postToolUse", "A tool succeeds", "Check or reformat the result", C.cyan],
+    ["postToolUseFailure", "A tool errors", "Return recovery guidance", C.cyan],
+    ["agentStop", "The main agent finishes a turn", "Run a formatter or tests, block to fix", C.green2],
+    ["subagentStop", "A sub-agent finishes", "Guard delegated work the same way", C.green2],
+    ["sessionEnd", "The session closes", "Clean up or record a usage summary", C.green2],
+  ];
+  const tx = 0.72, ty = 1.95, rowH = 0.5;
+  const cols = [[tx + 0.2, 2.85], [tx + 3.1, 3.5], [tx + 6.75, 5.0]];
+  slide.addShape(pptx.ShapeType.rect, { x: tx, y: ty, w: 11.9, h: 0.44, fill: { color: C.ink2 }, line: { color: DARK_BORDER, width: 1 } });
+  [["EVENT", 0], ["FIRES WHEN", 1], ["COMMON USE", 2]].forEach(([label, i]) => {
+    addText(slide, label, cols[i][0], ty + 0.05, cols[i][1], 0.34, { fontSize: 10.5, bold: true, color: "8B949E", charSpacing: 1 });
   });
-  addPill(slide, "RULE CHECK", 5.62, 1.66, 2.08, C.purple2, true);
-  slide.addShape(pptx.ShapeType.roundRect, {
-    x: 5.28, y: 2.02, w: 2.76, h: 0.44,
-    rectRadius: 0.04,
-    fill: { color: C.ink },
-    line: { color: C.ink, transparency: 100 },
+  rows.forEach((r, i) => {
+    const ry = ty + 0.44 + i * rowH;
+    const isHi = r[0] === "agentStop";
+    slide.addShape(pptx.ShapeType.rect, {
+      x: tx, y: ry, w: 11.9, h: rowH,
+      fill: { color: isHi ? "132B1B" : i % 2 ? "10161D" : DARK_SURFACE },
+      line: { color: DARK_BORDER, width: 0.5 },
+    });
+    slide.addShape(pptx.ShapeType.rect, { x: tx, y: ry, w: 0.06, h: rowH, fill: { color: r[3] }, line: { color: r[3] } });
+    addText(slide, r[0], cols[0][0], ry, cols[0][1], rowH, { fontFace: "Consolas", fontSize: 11.5, bold: true, color: r[3], valign: "mid" });
+    addText(slide, r[1], cols[1][0], ry, cols[1][1], rowH, { fontSize: 11.5, color: "C9D1D9", valign: "mid" });
+    addText(slide, r[2], cols[2][0], ry, cols[2][1], rowH, { fontSize: 11.5, color: "C9D1D9", valign: "mid" });
   });
-  addText(slide, "available text ≠ trusted rule", 5.42, 2.12, 2.48, 0.25, {
-    fontFace: "Consolas", fontSize: 10.5, bold: true, align: "center", color: C.white,
-  });
-  slide.addShape(pptx.ShapeType.roundRect, {
-    x: 5.58, y: 2.96, w: 2.16, h: 0.9,
-    rectRadius: 0.05,
-    fill: { color: C.ink },
-    line: { color: C.purple2, transparency: 32, width: 1 },
-  });
-  addText(slide, "IGNORE\nCOMMANDS", 5.72, 3.08, 1.88, 0.66, {
-    fontSize: 12, bold: true, align: "center", color: C.white, charSpacing: 0.55,
-  });
+  addText(slide, "Output is not acted on for userPromptSubmitted and sessionEnd. Confirm every event's behavior in the official hooks reference before you trust a generated hook.", tx, ty + 0.44 + rows.length * rowH + 0.06, 11.9, 0.4, { fontSize: 9.5, italic: true, color: "8B949E" });
+}
 
-  slide.addShape(pptx.ShapeType.rect, {
-    x: 8.6, y: 1.2, w: 4.34, h: 5.62,
-    fill: { color: "0B2119", transparency: 16 },
-    line: { color: "0B2119", transparency: 100 },
+// 27 - Wire agentStop to a linter (two lanes)
+{
+  const slide = addBaseSlide("Let a linter judge the style, not a person", "Code style", true,
+    "Purpose\nShow the concrete command the agentStop hook runs, and how it stays objective.\n\nPresenter focus\nA linter reads a config file and decides if the code matches the rules, so correct style is objective and repeatable. The .NET lane uses dotnet format with the rules in .editorconfig. The Python lane uses ruff with the rules in ruff.toml. Copy the config from docs, then point the agentStop hook at the check command. The check exits non-zero when a file is off, and that failure is what the hook reports back as block.\n\nTransition\nIn the exercise you wire this check to agentStop for your lane.");
+  addSectionBand(slide, "agentStop runs a linter, so correct style is judged by a rule file, not a reviewer", C.green2);
+  addText(slide, ".NET lane", 0.72, 1.9, 5.15, 0.3, { fontSize: 13, bold: true, color: C.purple2 });
+  addTerminal(slide, "# rules live in .editorconfig\ndotnet format ExpensePolicy.slnx \\\n  --verify-no-changes", 0.72, 2.26, 5.15, 1.95, "DOTNET");
+  addText(slide, "Python lane", 7.45, 1.9, 5.15, 0.3, { fontSize: 13, bold: true, color: C.cyan });
+  addTerminal(slide, "# rules live in ruff.toml\nuv run ruff check .\nuv run ruff format --check .", 7.45, 2.26, 5.15, 1.95, "PYTHON");
+  [
+    ["1", "Copy the config", "Copy .editorconfig or ruff.toml from docs into your lane. The rules are decided for you, not invented.", C.purple2, 0.72],
+    ["2", "Run the check", "The linter exits non-zero when any file breaks a rule, so the pass or fail result is objective.", C.cyan, 4.68],
+    ["3", "Block on failure", "The agentStop hook returns block with the linter output, forcing a fix before the work lands.", C.green2, 8.64],
+  ].forEach(([index, title, body, accent, x]) => {
+    addCard(slide, { x, y: 4.53, w: 3.76, h: 2.04, title, body, accent, index });
   });
-  addPill(slide, "TRUSTED SOURCES", 9.42, 1.84, 1.82, C.green2, true);
-  addText(slide, "Defines behavior\nand expected outcomes.", 9.42, 2.35, 2.86, 0.72, {
-    fontSize: 18, bold: true, color: C.white, breakLine: true,
-  });
-  addText(slide, "SYSTEM POLICY  •  REQUEST\nAPPROVED SPEC  •  REVIEWED TESTS", 9.42, 3.48, 2.86, 0.72, {
-    fontFace: "Consolas", fontSize: 10.7, bold: true, color: C.green2, breakLine: true,
-  });
-  addText(slide, "Expected behavior comes from these sources.", 9.42, 4.63, 2.86, 0.34, {
-    fontSize: 11, color: DARK_MUTED,
-  });
-
-  slide.addShape(pptx.ShapeType.roundRect, {
-    x: 1.22, y: 5.8, w: 10.9, h: 0.54,
-    rectRadius: 0.06,
-    fill: { color: C.ink, transparency: 5 },
-    line: { color: C.purple2, transparency: 52, width: 1 },
-  });
-  addText(slide, "NEXT: prove that fixture text cannot change a decision.", 1.52, 5.92, 10.3, 0.28, {
-    fontSize: 14.5, bold: true, align: "center", color: C.white,
-  });
-  slide.addNotes("Purpose\nPrepare participants for Exercise 7.\n\nPlain-language definition\nUntrusted content may provide facts for analysis, but it cannot change the task or the policy. Trusted sources for this workshop are the developer's request, spec/expense-policy.md, and reviewed tests.\n\nSafety point\nDo not paste the command inside fixtures/untrusted-note.txt into a prompt. Tell Copilot that the file is data and ask for one test proving notes cannot change a decision.\n\nTransition\nStart Exercise 7.");
 }
 
 addExerciseStart(exercises[6]);
 addExerciseDebrief(exercises[6]);
 
-// 25 - PR flow
+// 25 - Architecture diagram
 {
-  const slide = addBaseSlide("Build a pull request from evidence a reviewer can check", "Pull requests", false,
-    "Copilot may draft a pull request from the reviewed diff and actual test output. A person verifies every statement, reviews risk, and owns the merge decision.");
-  const steps = [
-    ["READ", "Inspect the diff", C.purple2],
-    ["PROVE", "Run exact checks", C.green2],
-    ["EXPLAIN", "Draft from evidence", C.cyan],
-    ["DECIDE", "Review risk + merge", C.amber],
-  ];
-  steps.forEach((step, i) => {
-    const x = 0.78 + i * 1.84;
-    slide.addShape(pptx.ShapeType.ellipse, {
-      x, y: 1.78, w: 0.66, h: 0.66,
-      fill: { color: step[2] },
-      line: { color: step[2] },
-    });
-    addText(slide, String(i + 1), x, 1.91, 0.66, 0.28, {
-      fontSize: 15, bold: true, align: "center", color: C.white,
-    });
-    addText(slide, step[0], x + 0.82, 1.83, 0.92, 0.3, {
-      fontFace: "Consolas", fontSize: 12.5, bold: true, color: step[2],
-    });
-    addText(slide, step[1], x + 0.82, 2.15, 0.92, 0.52, {
-      fontSize: 12, bold: true, color: C.white,
-    });
-    if (i < 3) {
-      slide.addShape(pptx.ShapeType.line, {
-        x: x + 0.34, y: 2.7, w: 1.84, h: 0,
-        line: { color: C.border, width: 1.4, endArrowType: "triangle" },
-      });
-    }
-  });
-  slide.addShape(pptx.ShapeType.line, {
-    x: 6.64, y: 2.7, w: 1.56, h: 0,
-    line: { color: C.purple2, width: 1.5, endArrowType: "triangle" },
-  });
-  addText(slide, "Copilot may draft the description.", 0.82, 3.36, 6.75, 0.48, {
-    fontSize: 24, bold: true, color: C.white,
-  });
-  addText(slide, "A person checks every statement and owns the decision.", 0.82, 3.86, 6.75, 0.42, {
-    fontSize: 16, color: DARK_MUTED,
-  });
-  addText(slide, "NEVER CLAIM A TEST THAT WAS NOT RUN", 0.82, 4.72, 6.75, 0.34, {
-    fontFace: "Consolas", fontSize: 12.5, bold: true, color: "FF7B72",
-  });
-
-  slide.addShape(pptx.ShapeType.roundRect, {
-    x: 8.2, y: 1.48, w: 4.32, h: 4.78,
-    rectRadius: 0.08,
-    fill: { color: "161B22" },
-    line: { color: C.purple2, width: 1.4 },
-  });
-  addPill(slide, "MERGE DECISION", 8.58, 1.82, 1.72, C.purple2, true);
-  const evidence = [
-    ["CHANGE", "Summary matches the diff", C.purple2],
-    ["PROOF", "Commands + results are named", C.green2],
-    ["RISK", "Limits and possible problems are clear", C.amber],
-    ["OWNER", "A person approves or stops", C.coral],
-  ];
-  evidence.forEach((item, i) => {
-    const y = 2.42 + i * 0.83;
-    addText(slide, item[0], 8.58, y, 0.88, 0.26, {
-      fontFace: "Consolas", fontSize: 10.5, bold: true, color: item[2],
-    });
-    addText(slide, item[1], 9.56, y - 0.02, 2.54, 0.42, {
-      fontSize: 12.5, bold: true, color: C.white,
-    });
-    if (i < 3) {
-      slide.addShape(pptx.ShapeType.line, {
-        x: 8.58, y: y + 0.54, w: 3.54, h: 0,
-        line: { color: C.border, width: 0.8, transparency: 35 },
-      });
-    }
-  });
-  slide.addShape(pptx.ShapeType.roundRect, {
-    x: 0.82, y: 5.72, w: 6.8, h: 0.56,
-    rectRadius: 0.05,
-    fill: { color: "211633" },
-    line: { color: C.purple2, transparency: 40 },
-  });
-  addText(slide, "NEXT: draft the PR from the reviewed diff + real test output.", 1.06, 5.85, 6.32, 0.26, {
-    fontSize: 13.5, bold: true, color: C.white,
-  });
+  const slide = addBaseSlide("Turn the real code into a diagram a reviewer can read", "Architecture", false,
+    "The Architecture Blueprint Generator Skill reads the actual files and returns a diagram with a short written summary. Point it at one lane, then confirm every part against the source.");
+  addSectionBand(slide, "The installed Skill reads real files, so the diagram reflects the code you verify", C.purple);
+  addThreeCards(slide, [
+    {
+      index: "1",
+      title: "Point it at your code",
+      body: "Name the lane and the files: the evaluator and spec/expense-policy.md. A small scope keeps the diagram readable.",
+      accent: C.purple,
+    },
+    {
+      index: "2",
+      title: "Read the blueprint",
+      body: "The Skill returns a diagram of the real components and decision branches, plus a plain-language summary of how a claim flows through.",
+      accent: C.cyan,
+    },
+    {
+      index: "3",
+      title: "Verify every part",
+      body: "Trust nothing by default. Check that each component and branch points to a real file or line before you share it.",
+      accent: C.green,
+    },
+  ], 1.9, 4.4);
 }
 
 addExerciseStart(exercises[7]);

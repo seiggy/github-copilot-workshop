@@ -141,7 +141,7 @@ Explain what participants should be able to do by the end.`);
     ["01:30", "Practice", "Exercises 1-2", C.purple],
     ["02:00", "Reuse", "Instructions + Skills", C.green],
     ["02:30", "Build", "Exercises 3-6", C.cyan],
-    ["03:15", "Review", "Exercises 7-8 + pull request", C.coral],
+    ["03:15", "Automate", "Exercises 7-8: quality + diagram", C.coral],
     ["03:50", "Apply", "Your next engineering step", C.green],
   ];
   slide.addShape(pptx.ShapeType.line, {
