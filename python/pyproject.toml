@@ -1,0 +1,16 @@
+[project]
+name = "expense-policy"
+version = "0.1.0"
+description = "Expense policy evaluator workshop lane"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = ["ruff>=0.6"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["expense_policy"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

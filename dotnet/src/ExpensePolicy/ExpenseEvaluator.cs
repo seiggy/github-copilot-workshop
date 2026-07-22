@@ -28,7 +28,7 @@ public static class ExpenseEvaluator
         return category switch
         {
             "meal" => claim.Amount > 75 ? Decision.Rejected : Decision.Approved,
-            "travel" => claim.Amount > 500 ? Decision.Rejected : Decision.Approved,
+            "travel" => claim.Amount > 250 ? Decision.Rejected : Decision.Approved,
             "software" => claim.Amount > 100
                 ? Decision.NeedsManagerApproval
                 : Decision.Approved,

@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/ExpensePolicy/ExpensePolicy.csproj" />
+  <Project Path="tests/ExpensePolicy.Tests/ExpensePolicy.Tests.csproj" />
+  <Project Path="acceptance/ExpensePolicy.Acceptance/ExpensePolicy.Acceptance.csproj" />
+</Solution>
