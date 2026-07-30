@@ -16,7 +16,7 @@ json_escape() {
   printf '%s' "$s"
 }
 
-output="Resolve the following formatting issues:\n$(dotnet format --verify-no-changes 2>&1)"
+output=".NET Linting and analysis tools found the following issues in the project. Please fix them before proceeding:\n\n$(dotnet format --verify-no-changes 2>&1)"
 
 if [ -z "${output//[$' \t\r\n']/}" ]; then
   printf '{"decision":"allow"}\n'

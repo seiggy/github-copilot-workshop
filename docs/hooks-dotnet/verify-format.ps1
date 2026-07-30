@@ -4,7 +4,7 @@
 $repoRoot = Resolve-Path (Join-Path $PSScriptRoot '..\..')
 Set-Location (Join-Path $repoRoot 'dotnet')
 
-$output = 'Resolve the following formatting issues:`n' + (& dotnet format --verify-no-changes 2>&1 | Out-String).Trim()
+$output = '.NET Linting and analysis tools found the following issues in the project. Please fix them before proceeding:`n`n' + (& dotnet format --verify-no-changes 2>&1 | Out-String).Trim()
 
 if ([string]::IsNullOrEmpty($output)) {
     [pscustomobject]@{ decision = 'allow' } | ConvertTo-Json -Compress
