@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "hooks": {
+    "agentStop": [
+      {
+        "type": "command",
+        "powershell": "& '.github/hooks/verify-lint.ps1'",
+        "bash": ".github/hooks/verify-lint.sh",
+        "timeoutSec": 120
+      }
+    ]
+  }
+}

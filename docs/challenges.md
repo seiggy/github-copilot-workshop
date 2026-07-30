@@ -125,22 +125,30 @@ Follow these steps:
 
 An **Agent Skill** is a folder that holds one file named `SKILL.md`. That file has a short header (a `name` and a `description`) and a set of instructions. When your request matches the `description`, Copilot loads the skill by itself. You do not have to name the file. Skills for this repository live in `.github/skills/<skill-name>/`.
 
-In this exercise you install a skill called **Architecture Blueprint Generator**. You will use it later, in Exercise 8.
+In this exercise you install a skill called **Anti-UI Slop**. It pushes Copilot to build product-specific interfaces instead of generic ones, and it enforces a "finish gate" that blocks a UI from being called done until it passes real checks.
 
-1. Open the skill page: <https://awesome-copilot.github.com/skill/architecture-blueprint-generator/>. The source is the `github/awesome-copilot` repository, at `skills/architecture-blueprint-generator/SKILL.md`.
-2. Install the skill into your repository. Use whichever way you prefer:
-   - **GitHub CLI (recommended):** run this from the repository root:
+1. Open the skill page: <https://awesome-copilot.github.com/skill/anti-ui-slop/>. The source is the `github/awesome-copilot` repository, at `skills/anti-ui-slop/SKILL.md`.
+2. On the skill page, click the **Download ZIP** button and save the archive (for example, to your `Downloads` folder).
+3. Extract the ZIP into your repository's skills folder so the file lands at `.github/skills/anti-ui-slop/SKILL.md`. Run these from the repository root, adjusting the ZIP path to wherever your browser saved it:
+   - PowerShell:
 
      ```powershell
-     gh skills install github/awesome-copilot architecture-blueprint-generator
+     New-Item -ItemType Directory -Force -Path .github\skills | Out-Null
+     Expand-Archive -Path $HOME\Downloads\anti-ui-slop.zip -DestinationPath .github\skills\ -Force
      ```
 
-     This creates `.github/skills/architecture-blueprint-generator/` for you.
-   - **Manual download:** on the skill page, download the ZIP file, then unzip it into `.github/skills/` so the file lands at `.github/skills/architecture-blueprint-generator/SKILL.md`.
-3. Read the `SKILL.md` file before you trust it. Make sure the instructions are safe and match what you expect.
-4. Reload the window in VS Code, or restart your CLI session, so Copilot sees the new skill.
+   - bash:
 
-**Done when:** The skill folder is under `.github/skills/`, and Copilot uses it when you make an architecture request.
+     ```bash
+     mkdir -p .github/skills
+     unzip ~/Downloads/anti-ui-slop.zip -d .github/skills/
+     ```
+
+   Confirm the result is exactly `.github/skills/anti-ui-slop/SKILL.md`. If the ZIP unpacked `SKILL.md` on its own, create the `.github/skills/anti-ui-slop/` folder and move `SKILL.md` into it. If it created an extra nested folder, move the `anti-ui-slop/` folder up one level.
+4. Read the `SKILL.md` file before you trust it. Make sure the instructions are safe and match what you expect.
+5. Reload the window in VS Code, or restart your CLI session, so Copilot sees the new skill.
+
+**Done when:** The `anti-ui-slop` skill folder is under `.github/skills/` with its `SKILL.md` inside, and Copilot uses it when you make a UI request.
 
 ## Exercise 5 - Create a Skill with /create-skill
 
@@ -243,42 +251,74 @@ This repository already ships ready-made config files in the `docs/` folder. Cop
    - dotnet/ project: `dotnet format dotnet\ExpensePolicy.slnx --verify-no-changes`
    - python/ project: run from the `python/` folder: `uv run ruff check .` and `uv run ruff format --check .`
 
-**Part 2 - Run the formatter automatically with an `agentStop` hook.**
+**Part 2 - Install the `agentStop` hook for your lane.**
 
-1. Add a hook JSON file in `.github/hooks/` that runs your formatter's check command on the `agentStop` event.
-2. Ask Copilot to make a small edit, and confirm the hook runs the check when Copilot finishes.
+This repository ships a ready-made hook and its scripts in the `docs/` folder — one set per lane. You do not write the hook yourself; you copy the set for your path into `.github/hooks/` so Copilot loads it:
+
+- dotnet/ project → `docs/hooks-dotnet/` (contains `hooks.json`, `verify-format.ps1`, `verify-format.sh`)
+- python/ project → `docs/hooks-python/` (contains `hooks.json`, `verify-lint.ps1`, `verify-lint.sh`)
+
+The `hooks.json` wires the `agentStop` event to a script. The `.ps1` (Windows) and `.sh` (macOS/Linux) scripts do the same job for each shell: run your lane's check, and if it finds problems, **block** Copilot from finishing and hand the results back as a prompt so Copilot fixes them; if everything is clean, they return **allow** and the turn ends normally.
+
+1. Copy the hook set for your lane into `.github/hooks/`:
+   - dotnet/ project:
+
+     PowerShell:
+
+     ```powershell
+     New-Item -ItemType Directory -Force -Path .github\hooks | Out-Null
+     Copy-Item docs\hooks-dotnet\* .github\hooks\ -Force
+     ```
+
+     bash:
+
+     ```bash
+     mkdir -p .github/hooks
+     cp docs/hooks-dotnet/* .github/hooks/
+     chmod +x .github/hooks/verify-format.sh
+     ```
+
+   - python/ project:
+
+     PowerShell:
+
+     ```powershell
+     New-Item -ItemType Directory -Force -Path .github\hooks | Out-Null
+     Copy-Item docs\hooks-python\* .github\hooks\ -Force
+     ```
+
+     bash:
+
+     ```bash
+     mkdir -p .github/hooks
+     cp docs/hooks-python/* .github/hooks/
+     chmod +x .github/hooks/verify-lint.sh
+     ```
+
+2. Open the copied `.github/hooks/hooks.json` and read it against the official [hooks reference](https://docs.github.com/en/copilot/reference/hooks-reference). Confirm it uses the `agentStop` event and points at the script for your shell (`powershell` for Windows, `bash` for macOS/Linux).
+
+3. Start a new Copilot session so it picks up the hook, then ask Copilot to make a small edit that breaks your lane's style rules. When Copilot finishes, the `agentStop` hook runs the check, blocks the turn, and feeds the problems back so Copilot corrects them before it stops.
+
+**Done when:** After copying the hook set for your lane, an edit that breaks your style rules makes the `agentStop` hook block Copilot and report the problems automatically — without you running the formatter or linter yourself.
+
+## Exercise 8 - Showcase the architecture with your Skill
+
+**What you learn:** Use an installed skill to turn code into a clean, product-specific visual — not generic UI slop.
+
+Use the **Anti-UI Slop** skill you installed in Exercise 4. Ask Copilot to build a single, self-contained HTML page that shows the architecture of your lane's project in a visual way (boxes, layers, and the flow of a claim through the evaluator). The skill should push Copilot to inspect the real code first, ground every element in a real file, and run its finish gate before calling the page done. Keep it focused on your lane — do not diagram the whole repository.
 
 ```text
-Goal: Add a hook in .github/hooks that runs the dotnet/ project's formatter when Copilot finishes a task.
-Scope: The .github/hooks/ directory only.
-Expected behavior: On the agentStop event, the hook runs "dotnet format dotnet\ExpensePolicy.slnx --verify-no-changes" and reports any file that is not formatted.
-Constraints: Use a Windows-friendly command. Add no dependencies. Do not edit the evaluator.
-Result: One hook JSON file, and one run that shows the hook firing after Copilot finishes.
-Check: Ask Copilot to make an edit that breaks the formatting, then confirm the hook reports it when the task ends.
-```
-
-The hook file uses a `hooks` block. Inside it, you list commands under the `agentStop` event name, each as `{ "type": "command", "command": "..." }`. Compare any generated hook against the official [hooks reference](https://docs.github.com/en/copilot/reference/hooks-reference) before you trust it.
-
-For the python/ project, swap the prompts: use `ruff.toml` instead of `.editorconfig`, and run `uv run ruff check . && uv run ruff format --check .` from the `python/` folder instead of the `dotnet format` command.
-
-**Done when:** A change that breaks the formatting triggers the `agentStop` hook, and you see the style failure without running the formatter yourself.
-
-## Exercise 8 - Diagram the architecture with your Skill
-
-**What you learn:** Use an installed skill to turn code into an architecture view that a reviewer can read.
-
-Use the **Architecture Blueprint Generator** skill you installed in Exercise 4. Point it at the evaluator in your lane. Keep it focused on this small app. Do not diagram the whole repository.
-
-```text
-Goal: Generate an architecture blueprint and a diagram for the expense evaluator.
+Goal: Build a clean, self-contained HTML page that visually showcases the architecture of the dotnet/ project.
 Scope: The evaluator in the dotnet/ project and spec/expense-policy.md.
-Expected behavior: The installed skill runs and produces a diagram. Its branches match the real code, including the receipt rule you added in Exercise 6.
-Constraints: Diagram only the real components and branches. Invent no rules. Save the output in the docs/ folder.
-Result: A diagram plus a short written blueprint.
-Check: Every component and branch in the diagram points to a real file or line in the evaluator.
+Expected behavior: Use the Anti-UI Slop skill. Inspect the real code first, then produce one HTML file that shows the components and the flow of a claim through the evaluator, including the receipt rule from Exercise 6. Run the skill's finish gate before finishing.
+Constraints: One self-contained HTML file (inline CSS, no external dependencies or network calls). Show only real components and branches. Invent no rules. Save the output in the docs/ folder.
+Result: A single HTML page that renders a product-specific architecture view, plus a short note on the evidence behind each element.
+Check: Open the HTML file in a browser. Every box and arrow points to a real file or line in the evaluator, and the page passes the skill's finish gate.
 ```
 
-**Done when:** The skill produces a diagram that matches the real evaluator, and you can name the file or line behind each part of it.
+For the python/ project, swap the lane: point the scope at the evaluator in the `python/` project and the same spec file.
+
+**Done when:** Copilot uses the Anti-UI Slop skill to produce a self-contained HTML page that visualizes your lane's real architecture, it renders in a browser, and you can name the file or line behind each part of it.
 
 ## Final checks
 

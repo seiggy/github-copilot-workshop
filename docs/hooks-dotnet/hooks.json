@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "hooks": {
+    "agentStop": [
+      {
+        "type": "command",
+        "powershell": "& '.github/hooks/verify-format.ps1'",
+        "bash": ".github/hooks/verify-format.sh",
+        "timeoutSec": 120
+      }
+    ]
+  }
+}
